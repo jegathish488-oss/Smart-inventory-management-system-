@@ -9,6 +9,8 @@ RUN mvn clean package -DskipTests
 
 FROM tomcat:10.1-jdk21-temurin
 
+RUN rm -rf /usr/local/tomcat/webapps/*
+
 COPY --from=build /app/target/SmartInventoryManagement.war /usr/local/tomcat/webapps/ROOT.war
 
 EXPOSE 10000
