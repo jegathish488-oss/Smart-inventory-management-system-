@@ -203,25 +203,15 @@
             overflow-wrap: anywhere;
         }
 
-        .green {
-            color: #34d399;
-        }
-
-        .red {
-            color: #f87171;
-        }
-
-        .blue {
-            color: #60a5fa;
-        }
+        .green { color: #34d399; }
+        .red { color: #f87171; }
+        .blue { color: #60a5fa; }
 
         .card p {
             color: #94a3b8;
             font-size: 13px;
             line-height: 1.5;
         }
-
-        /* QUICK ACCESS DESIGN */
 
         .quick-section {
             margin-top: 45px;
@@ -375,9 +365,7 @@
 
     <aside class="sidebar">
 
-        <div class="brand">
-            SMART INVENTORY
-        </div>
+        <div class="brand">SMART INVENTORY</div>
 
         <div class="menu-title">MAIN MENU</div>
 
@@ -455,8 +443,6 @@
 
         </div>
 
-        <!-- QUICK ACCESS -->
-
         <div class="quick-section">
 
             <h3 class="section-title">Quick Access</h3>
@@ -464,63 +450,36 @@
             <div class="quick-cards">
 
                 <a href="products" class="quick-card products-card">
-
                     <div class="quick-icon">▤</div>
-
                     <h3>Products</h3>
-
-                    <p>
-                        Manage products and update product details.
-                    </p>
-
+                    <p>Manage products and update product details.</p>
                     <span class="quick-arrow">→</span>
-
                 </a>
 
                 <a href="stock.jsp" class="quick-card stock-card">
-
                     <div class="quick-icon">⇅</div>
-
                     <h3>Stock Management</h3>
-
-                    <p>
-                        Add new stock or remove available stock.
-                    </p>
-
+                    <p>Add new stock or remove available stock.</p>
                     <span class="quick-arrow">→</span>
-
                 </a>
 
                 <a href="transactions.jsp" class="quick-card transaction-card">
-
                     <div class="quick-icon">◷</div>
-
                     <h3>Transactions</h3>
-
-                    <p>
-                        View your complete stock transaction history.
-                    </p>
-
+                    <p>View your complete stock transaction history.</p>
                     <span class="quick-arrow">→</span>
-
                 </a>
 
-                <a href="products" class="quick-card alert-card">
-
+                <a href="low-stock.jsp" class="quick-card alert-card">
                     <div class="quick-icon">⚠</div>
-
                     <h3>Low Stock Alert</h3>
-
-                    <p>
-                        Products below minimum stock level.
-                    </p>
+                    <p>Products below minimum stock level.</p>
 
                     <div class="value red">
                         <%= lowStockCount %>
                     </div>
 
                     <span class="quick-arrow">→</span>
-
                 </a>
 
             </div>
