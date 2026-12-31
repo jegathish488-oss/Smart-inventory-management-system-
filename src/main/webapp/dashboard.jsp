@@ -221,59 +221,109 @@
             line-height: 1.5;
         }
 
+        /* QUICK ACCESS DESIGN */
+
         .quick-section {
-            margin-top: 38px;
+            margin-top: 45px;
         }
 
-        .quick-card {
-            display: block;
-            text-decoration: none;
-            color: inherit;
-            background: #151f32;
-            border: 1px solid #263247;
-            border-radius: 14px;
-            padding: 24px;
-            transition: 0.3s;
-            min-height: 130px;
-        }
-
-        .quick-card:hover {
-            transform: translateY(-4px);
-            border-color: #3b82f6;
-            background: #192840;
-        }
-
-        .quick-card h3 {
-            color: #60a5fa;
-            font-size: 17px;
-            margin-bottom: 15px;
-        }
-
-        .quick-card p {
-            color: #94a3b8;
-            font-size: 14px;
+        .quick-section .section-title {
+            font-size: 20px;
+            color: #f8fafc;
+            margin-bottom: 22px;
         }
 
         .quick-cards {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .quick-card {
+            position: relative;
+            display: block;
+            text-decoration: none;
+            background: linear-gradient(145deg, #192840, #111c2e);
+            border: 1px solid #2b3b54;
+            border-radius: 16px;
+            padding: 27px;
+            min-height: 175px;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .quick-card:hover {
+            transform: translateY(-6px);
+            border-color: #60a5fa;
+            box-shadow: 0 12px 28px rgba(59,130,246,0.13);
+        }
+
+        .quick-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 25px;
+            margin-bottom: 20px;
+        }
+
+        .products-card .quick-icon {
+            background: #1e3a5f;
+            color: #60a5fa;
+        }
+
+        .stock-card .quick-icon {
+            background: #123d32;
+            color: #34d399;
+        }
+
+        .transaction-card .quick-icon {
+            background: #3b2c5e;
+            color: #c4b5fd;
+        }
+
+        .alert-card .quick-icon {
+            background: #542b32;
+            color: #fb7185;
+        }
+
+        .quick-card h3 {
+            font-size: 17px;
+            color: #f8fafc;
+            margin-bottom: 10px;
+        }
+
+        .quick-card p {
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .quick-arrow {
+            position: absolute;
+            right: 25px;
+            bottom: 25px;
+            color: #60a5fa;
+            font-size: 20px;
         }
 
         .alert-card {
-            border-color: #7f303b;
+            border-color: #66313b;
         }
 
-        .alert-card h3 {
-            color: #f87171;
+        .alert-card:hover {
+            border-color: #fb7185;
+        }
+
+        .alert-card .value {
+            font-size: 26px;
+            margin-top: 12px;
         }
 
         @media (max-width: 1100px) {
             .cards {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
-            .quick-cards {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
@@ -405,33 +455,72 @@
 
         </div>
 
+        <!-- QUICK ACCESS -->
+
         <div class="quick-section">
 
             <h3 class="section-title">Quick Access</h3>
 
             <div class="quick-cards">
 
-                <a href="products" class="quick-card">
-                    <h3>▤ &nbsp; Products</h3>
-                    <p>Manage your products and product details.</p>
+                <a href="products" class="quick-card products-card">
+
+                    <div class="quick-icon">▤</div>
+
+                    <h3>Products</h3>
+
+                    <p>
+                        Manage products and update product details.
+                    </p>
+
+                    <span class="quick-arrow">→</span>
+
                 </a>
 
-                <a href="stock.jsp" class="quick-card">
-                    <h3>⇅ &nbsp; Stock Management</h3>
-                    <p>Monitor and manage stock details.</p>
+                <a href="stock.jsp" class="quick-card stock-card">
+
+                    <div class="quick-icon">⇅</div>
+
+                    <h3>Stock Management</h3>
+
+                    <p>
+                        Add new stock or remove available stock.
+                    </p>
+
+                    <span class="quick-arrow">→</span>
+
                 </a>
 
-                <a href="transactions.jsp" class="quick-card">
-                    <h3>◷ &nbsp; Transactions</h3>
-                    <p>View your stock transaction history.</p>
+                <a href="transactions.jsp" class="quick-card transaction-card">
+
+                    <div class="quick-icon">◷</div>
+
+                    <h3>Transactions</h3>
+
+                    <p>
+                        View your complete stock transaction history.
+                    </p>
+
+                    <span class="quick-arrow">→</span>
+
                 </a>
 
                 <a href="products" class="quick-card alert-card">
-                    <h3>⚠ &nbsp; Low Stock Alert</h3>
-                    <p>Products below minimum stock level:</p>
-                    <div class="value red" style="margin-top: 12px;">
+
+                    <div class="quick-icon">⚠</div>
+
+                    <h3>Low Stock Alert</h3>
+
+                    <p>
+                        Products below minimum stock level.
+                    </p>
+
+                    <div class="value red">
                         <%= lowStockCount %>
                     </div>
+
+                    <span class="quick-arrow">→</span>
+
                 </a>
 
             </div>
