@@ -9,6 +9,8 @@
         return;
     }
 
+    int userId = (Integer) session.getAttribute("userId");
+
     String id = request.getParameter("id");
 
     if (id == null || !id.matches("\\d+")) {
@@ -24,12 +26,13 @@
     int minStock = 0;
     boolean found = false;
 
-    String sql = "SELECT * FROM products WHERE product_id = ?";
+    String sql = "SELECT * FROM products WHERE product_id = ? AND user_id = ?";
 
     try (Connection con = DBConnection.getConnection();
          PreparedStatement ps = con.prepareStatement(sql)) {
 
         ps.setInt(1, Integer.parseInt(id));
+        ps.setInt(2, userId);
 
         try (ResultSet rs = ps.executeQuery()) {
             if (rs.next()) {

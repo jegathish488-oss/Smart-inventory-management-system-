@@ -8,7 +8,9 @@
         return;
     }
 
+    int userId = (Integer) session.getAttribute("userId");
     String username = (String) session.getAttribute("username");
+
     int lowStockCount = 0;
     int totalProducts = 0;
     double totalStockValue = 0.0;
@@ -16,36 +18,43 @@
     int stockOutQuantity = 0;
 
     String sql = "SELECT COUNT(*), " +
-        "SUM(CASE WHEN quantity <= min_stock THEN 1 ELSE 0 END), " +
-        "COALESCE(SUM(quantity * price), 0) FROM products";
+        "COALESCE(SUM(CASE WHEN quantity <= min_stock THEN 1 ELSE 0 END), 0), " +
+        "COALESCE(SUM(quantity * price), 0) " +
+        "FROM products WHERE user_id = ?";
 
     try (Connection con = DBConnection.getConnection();
-         PreparedStatement ps = con.prepareStatement(sql);
-         ResultSet rs = ps.executeQuery()) {
+         PreparedStatement ps = con.prepareStatement(sql)) {
 
-        if (rs.next()) {
-            totalProducts = rs.getInt(1);
-            lowStockCount = rs.getInt(2);
-            totalStockValue = rs.getDouble(3);
+        ps.setInt(1, userId);
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                totalProducts = rs.getInt(1);
+                lowStockCount = rs.getInt(2);
+                totalStockValue = rs.getDouble(3);
+            }
         }
 
     } catch (SQLException e) {
-        throw new ServletException("Unable to load low stock count", e);
+        throw new ServletException("Unable to load inventory summary", e);
     }
 
     String transactionSql =
         "SELECT " +
         "COALESCE(SUM(CASE WHEN transaction_type = 'STOCK_IN' THEN quantity ELSE 0 END), 0), " +
         "COALESCE(SUM(CASE WHEN transaction_type = 'STOCK_OUT' THEN quantity ELSE 0 END), 0) " +
-        "FROM stock_transactions";
+        "FROM stock_transactions WHERE user_id = ?";
 
     try (Connection con = DBConnection.getConnection();
-         PreparedStatement ps = con.prepareStatement(transactionSql);
-         ResultSet rs = ps.executeQuery()) {
+         PreparedStatement ps = con.prepareStatement(transactionSql)) {
 
-        if (rs.next()) {
-            stockInQuantity = rs.getInt(1);
-            stockOutQuantity = rs.getInt(2);
+        ps.setInt(1, userId);
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                stockInQuantity = rs.getInt(1);
+                stockOutQuantity = rs.getInt(2);
+            }
         }
 
     } catch (SQLException e) {

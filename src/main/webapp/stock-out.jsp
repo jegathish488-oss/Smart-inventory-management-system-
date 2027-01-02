@@ -1,11 +1,14 @@
 
 <%@ page contentType="text/html;charset=UTF-8" %>
+<%@ page import="java.sql.*, com.inventory.DBConnection" %>
 
 <%
     if (session.getAttribute("userId") == null) {
         response.sendRedirect(request.getContextPath() + "/login");
         return;
     }
+
+    int userId = (Integer) session.getAttribute("userId");
 
     String success = request.getParameter("success");
     String error = request.getParameter("error");
@@ -17,9 +20,7 @@
     <title>Stock Out</title>
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -75,7 +76,7 @@
             font-weight: bold;
         }
 
-        input {
+        input, select {
             width: 100%;
             padding: 15px;
             border: 1px solid #805237;
@@ -86,7 +87,7 @@
             outline: none;
         }
 
-        input:focus {
+        input:focus, select:focus {
             border-color: #ffad70;
         }
 
@@ -103,9 +104,7 @@
             cursor: pointer;
         }
 
-        button:hover {
-            background: #ffad70;
-        }
+        button:hover { background: #ffad70; }
 
         .success {
             background: #164d39;
@@ -128,9 +127,7 @@
             text-decoration: none;
         }
 
-        .back:hover {
-            color: white;
-        }
+        .back:hover { color: white; }
     </style>
 </head>
 
@@ -160,12 +157,37 @@
                name="transaction_type"
                value="STOCK_OUT">
 
-        <label>Product ID</label>
-        <input type="number"
-               name="product_id"
-               min="1"
-               placeholder="Enter Product ID"
-               required>
+        <label>Select Product</label>
+
+        <select name="product_id" required>
+            <option value="">-- Select Your Product --</option>
+
+            <%
+                try (Connection con = DBConnection.getConnection();
+                     PreparedStatement ps = con.prepareStatement(
+                         "SELECT product_id, product_name FROM products WHERE user_id = ? ORDER BY product_name")) {
+
+                    ps.setInt(1, userId);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+            %>
+
+            <option value="<%= rs.getInt("product_id") %>">
+                <%= rs.getString("product_name") %>
+                (ID: <%= rs.getInt("product_id") %>)
+            </option>
+
+            <%
+                        }
+                    }
+                } catch (Exception e) {
+                    out.println("<option value=''>Unable to load products</option>");
+                    e.printStackTrace();
+                }
+            %>
+
+        </select>
 
         <label>Quantity</label>
         <input type="number"

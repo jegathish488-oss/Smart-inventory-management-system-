@@ -4,9 +4,11 @@
 
 <%
 if (session.getAttribute("userId") == null) {
-    response.sendRedirect("login.jsp");
+    response.sendRedirect(request.getContextPath() + "/login");
     return;
 }
+
+int userId = (Integer) session.getAttribute("userId");
 %>
 
 <!DOCTYPE html>
@@ -277,24 +279,28 @@ if (session.getAttribute("userId") == null) {
             <%
             boolean hasTransactions = false;
 
+            String sql =
+                "SELECT st.transaction_id, st.product_id, " +
+                "p.product_name, st.transaction_type, " +
+                "st.quantity, st.transaction_date " +
+                "FROM stock_transactions st " +
+                "LEFT JOIN products p ON st.product_id = p.product_id " +
+                "WHERE st.user_id = ? " +
+                "ORDER BY st.transaction_date DESC";
+
             try (
                 Connection con = DBConnection.getConnection();
-
-                PreparedStatement ps = con.prepareStatement(
-                    "SELECT st.transaction_id, st.product_id, " +
-                    "p.product_name, st.transaction_type, " +
-                    "st.quantity, st.transaction_date " +
-                    "FROM stock_transactions st " +
-                    "LEFT JOIN products p ON st.product_id = p.product_id " +
-                    "ORDER BY st.transaction_date DESC"
-                );
-
-                ResultSet rs = ps.executeQuery()
+                PreparedStatement ps = con.prepareStatement(sql)
             ) {
-                while (rs.next()) {
-                    hasTransactions = true;
-                    String type = rs.getString("transaction_type");
-                    boolean isStockIn = "STOCK_IN".equals(type);
+                ps.setInt(1, userId);
+
+                try (ResultSet rs = ps.executeQuery()) {
+
+                    while (rs.next()) {
+                        hasTransactions = true;
+
+                        String type = rs.getString("transaction_type");
+                        boolean isStockIn = "STOCK_IN".equals(type);
             %>
 
             <tr>
@@ -302,7 +308,9 @@ if (session.getAttribute("userId") == null) {
 
                 <td><%= rs.getInt("product_id") %></td>
 
-                <td><%= rs.getString("product_name") %></td>
+                <td><%= rs.getString("product_name") == null
+                    ? "Product unavailable"
+                    : rs.getString("product_name") %></td>
 
                 <td>
                     <span class="type <%= isStockIn ? "stock-in" : "stock-out" %>">
@@ -318,9 +326,9 @@ if (session.getAttribute("userId") == null) {
             </tr>
 
             <%
-                }
+                    }
 
-                if (!hasTransactions) {
+                    if (!hasTransactions) {
             %>
                 <tr>
                     <td colspan="6" class="empty">
@@ -328,17 +336,18 @@ if (session.getAttribute("userId") == null) {
                     </td>
                 </tr>
             <%
+                    }
                 }
 
             } catch (Exception e) {
+                application.log("Unable to load transactions", e);
             %>
                 <tr>
                     <td colspan="6" class="empty">
-                        Unable to load transactions.
+                        Unable to load transactions. Please try again.
                     </td>
                 </tr>
             <%
-                e.printStackTrace();
             }
             %>
 

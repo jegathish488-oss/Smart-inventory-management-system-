@@ -8,18 +8,25 @@
         return;
     }
 
+    int userId = (Integer) session.getAttribute("userId");
     int lowStockCount = 0;
 
     String sql = "SELECT product_id, product_name, category, quantity, min_stock, supplier " +
-                 "FROM products WHERE quantity <= min_stock " +
+                 "FROM products WHERE quantity <= min_stock AND user_id = ? " +
                  "ORDER BY quantity ASC";
 
-    try (Connection con = DBConnection.getConnection();
-         PreparedStatement ps = con.prepareStatement(sql);
-         ResultSet rs = ps.executeQuery()) {
+    String countSql = "SELECT COUNT(*) FROM products " +
+                      "WHERE quantity <= min_stock AND user_id = ?";
 
-        while (rs.next()) {
-            lowStockCount++;
+    try (Connection con = DBConnection.getConnection();
+         PreparedStatement ps = con.prepareStatement(countSql)) {
+
+        ps.setInt(1, userId);
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                lowStockCount = rs.getInt(1);
+            }
         }
 
     } catch (SQLException e) {
@@ -404,16 +411,19 @@
 
                 <%
                     try (Connection con = DBConnection.getConnection();
-                         PreparedStatement ps = con.prepareStatement(sql);
-                         ResultSet rs = ps.executeQuery()) {
+                         PreparedStatement ps = con.prepareStatement(sql)) {
 
-                        while (rs.next()) {
+                        ps.setInt(1, userId);
 
-                            int quantity = rs.getInt("quantity");
-                            int minStock = rs.getInt("min_stock");
+                        try (ResultSet rs = ps.executeQuery()) {
 
-                            boolean critical = quantity == 0 ||
-                                quantity < (minStock / 2.0);
+                            while (rs.next()) {
+
+                                int quantity = rs.getInt("quantity");
+                                int minStock = rs.getInt("min_stock");
+
+                                boolean critical = quantity == 0 ||
+                                    quantity < (minStock / 2.0);
                 %>
 
                     <tr>
@@ -449,7 +459,9 @@
                     </tr>
 
                 <%
+                            }
                         }
+
                     } catch (SQLException e) {
                         throw new ServletException("Unable to display low stock products", e);
                     }
